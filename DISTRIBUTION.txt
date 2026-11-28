@@ -1,0 +1,5 @@
+The independently developed PDFium PDF Loader plugin and its original source and documentation are released under the MIT license (LICENSE.txt), to the extent of the contributors' rights.
+PDFium 158.0.8125.0 and its third-party components are NOT relicensed under MIT by this project. Preserve their original licenses and notices in PDFium-notices/ when redistributing the library. Review any additional applicable obligations before public redistribution.
+Upstream: https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8125
+No proprietary ThumbsPlus binaries are included. Independent project.
+PDFium runs in-process, not in a sandbox. Use trusted PDFs and maintained PDFium builds. No security audit, code signing or malware scan is claimed.

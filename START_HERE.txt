@@ -1,0 +1,6 @@
+PDFium PDF Loader 1.0 for ThumbsPlus 10
+Windows x86 — MIT-licensed plugin; separate PDFium licensing.
+Read INSTALL.txt for installation and rollback. This source package requires compilation. PDFium DLL is not included.
+The source code is unchanged from the user-tested version 22.
+See LICENSE.txt, CREDITS.txt and DISTRIBUTION.txt before redistribution.
+In memory of Phillip Crews. Keeping ThumbsPlus alive.

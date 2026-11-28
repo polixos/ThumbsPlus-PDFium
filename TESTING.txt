@@ -1,0 +1,27 @@
+Windows release verification (use a disposable folder and non-confidential files)
+
+1. Logging=1. Restart. Regenerate thumbnails for fresh ordinary PDFs, Croatian,
+   Polish, Japanese names, international folders and UNC files. Check previews
+   visually against the actual documents and check an EPS using Ghostscript.
+2. Collision test (Windows ACP 1252 as previously observed): use two different
+   valid PDFs, with unmistakably different first pages. In a fresh folder name
+   them C.pdf and Č.pdf. Force thumbnail generation for both. Expected: if the
+   host sends the same ANSI name for both, both requests must be refused and the
+   log must contain 'Unicode recovery ambiguous; refusing path'. No wrong image.
+   Then remove C.pdf and regenerate Č.pdf: unique recovery should work.
+   Repeat with 日本語.pdf and 東京都.pdf (both may project to ???.pdf).
+   If the host itself merges the records, record this as a host limitation.
+3. Repeat collision test with folders C and Č, each containing Test.pdf with
+   different contents. Expect refusal rather than cross-folder rendering if the
+   host sends the same path. Do not rely on existing cached thumbnails; use fresh
+   names or explicitly remove and regenerate thumbnails.
+4. Create a zero-length file named Empty.pdf and a plain text file named Bad.pdf.
+   Try a password-required PDF if available. Expect graceful failure and no crash;
+   a repaired PDF may legitimately render. Immediately test a normal PDF again.
+5. Close app. Set Logging=0, rename/delete v22 log, restart and render fresh PDF.
+   Expected: working thumbnails, no new v22 log. Restore Logging=1 for debugging.
+6. Compare RC1 and RC2 using the same directory of PDFs, same settings and fresh
+   thumbnails. Record wall-clock elapsed time, since PDFium render timings exclude
+   directory scans. Test on a network share and in a large directory if available.
+7. Report any compilation warnings, wrong images, missing thumbnails, hangs,
+   performance regressions, and the relevant log. Restore RC1 if necessary.

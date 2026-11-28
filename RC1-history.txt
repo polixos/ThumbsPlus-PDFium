@@ -1,0 +1,54 @@
+PDFium PDF Loader for ThumbsPlus 10 — 1.0 RC1 (development version 19)
+Keeping ThumbsPlus alive.
+
+In memory of Phillip Crews, creator of ThumbsPlus and founder of Cerious Software.
+This plugin is a small tribute to his engineering, vision and legacy.
+His work continues to be appreciated, used and extended.
+With gratitude and respect: Keeping ThumbsPlus alive.
+
+Independent experimental plugin, not an official Cerious Software release.
+Based on user-tested version 18. No Windows build or runtime test of RC1 yet.
+
+BUILD AND INSTALL
+1. Run build_x86.bat in the x86 Native Tools Command Prompt for VS 2026.
+2. Close ThumbsPlus 10. Back up plug_pdfprobe.tpp (v18), pdfium.ini and
+   the existing file-type settings outside the installation directory.
+3. Remove the old plug_pdfprobe.tpp from Bin (do not keep two PDF loaders).
+   Copy plug_pdfium.tpp and pdfium.ini beside Thumbs10.exe. Keep the existing
+   trusted 32-bit pdfium.dll there. Do not touch plug_gs.tpp.
+4. Restart. Options > Preferences > File Type Configuration > pdf:
+   Load file using Cerious Plug-in; select PDFium PDF Loader associated with
+   plug_pdfium.tpp. Remove or disable the old .pdt association if desired.
+   If the new loader is missing, try Hunt for filters & plug-ins, then restart.
+5. Regenerate PDF thumbnails, test previews, international names, UNC and EPS.
+6. To roll back, close the app, remove plug_pdfium.tpp, restore v18 and its INI,
+   then restore the previous PDF association.
+
+CONFIGURATION
+MaxDimension=1600 (range 256–3200; invalid/missing values default to 1600).
+Antialiasing=1 (0 disables smoothing). Logging=0 by default; only 1 enables it.
+Restart after changes. Configuration read once per module lifetime.
+Log: %TEMP%\ThumbsPlus10_pdfium_v19.log
+For initial testing set Logging=1 before starting; look for 1.0 RC1 registration
+in the plugin UI if shown, and PDFium render: <fractional ms>; success=1 in log.
+Then close app, set Logging=0, delete/rename the old log, restart and regenerate
+an uncached thumbnail. No new log should appear. Paths may appear in diagnostic
+logs as hex; use non-confidential test files.
+
+CHANGES
+Final candidate filename plug_pdfium.tpp, display name PDFium PDF Loader,
+registration version 1.0 RC1; .pdf only. High-resolution QueryPerformanceCounter
+measures PDFium operation including library startup and cleanup, excluding
+path lookup, lock wait and host conversion. Renderer and ABI unchanged.
+PDFium binary not bundled. Use the same x86 DLL tested with previous versions.
+
+LIMITATIONS / RELEASE GATES
+Legacy ANSI path recovery is heuristic. Different names can collapse to the
+same bytes. Existing direct opens can mask a different intended Unicode file;
+unique fallback match does not prove identity. Test collisions with distinct
+PDF contents before distribution; wrong-document thumbnails are unacceptable.
+UNC recovery requires intact server/share names. 4 GiB custom-access limit
+(ULONG_MAX bytes). First page only. Password-required PDFs are not unlocked.
+Test logging off, malformed and password-required PDFs, and normal PDF after
+failures. Do not treat this candidate as a production release until verified.
+See HISTORY.txt for earlier development notes.

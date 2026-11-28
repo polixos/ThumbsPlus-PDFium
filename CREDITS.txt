@@ -1,0 +1,8 @@
+PDFium PDF Loader 1.0 for ThumbsPlus 10
+Project concept, Windows builds and testing: project initiator.
+Technical analysis, implementation and documentation: with assistance from ChatGPT (OpenAI).
+
+In memory of Phillip Crews, creator of ThumbsPlus and founder of Cerious Software.
+Keeping ThumbsPlus alive.
+
+Independent project; no endorsement by Cerious Software, its family or OpenAI is implied.

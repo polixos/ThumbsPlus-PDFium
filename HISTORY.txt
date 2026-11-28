@@ -1,0 +1,156 @@
+Historical version 18 README and earlier change notes (old instructions; do not use for v19).
+
+PDFium plugin for ThumbsPlus 10 - version 0.0.18 (bitmap copy optimization and timing)
+Keeping ThumbsPlus alive.
+
+In memory of Phillip Crews, creator of ThumbsPlus.
+This plugin is a small tribute to his engineering, vision and legacy.
+His work continues to be appreciated, used and extended.
+With gratitude and respect: Keeping ThumbsPlus alive.
+https://www.patreon.com/thumbsplus/about
+
+Independent experimental plugin; not an official Cerious Software release.
+Based on user-tested version 17. This version is not yet Windows-tested.
+
+BUILD AND INSTALL
+1. Run build_x86.bat from the x86 Native Tools Command Prompt for VS 2026.
+2. Close ThumbsPlus 10. Back up version 17 outside the application folder.
+3. Copy plug_pdfprobe.tpp and the SAME trusted x86 pdfium.dll used for v7
+   beside Thumbs10.exe in its Bin directory. Do not overwrite an unrelated
+   pdfium.dll if one already exists there; investigate first.
+4. Keep plug_gs.tpp and existing PDF/EPS file associations unchanged.
+5. Launch ThumbsPlus 10 and regenerate a PDF thumbnail; test preview and EPS.
+6. Log: %TEMP%\ThumbsPlus10_pdfprobe_v18.log
+
+CHANGES
+PDFium is now located relative to the installed plugin's own module path.
+There is no fallback to a hard-coded development directory or the current document directory.
+LoadLibraryExW restricts dependency lookup to the DLL directory and System32;
+requires Windows support for LOAD_LIBRARY_SEARCH flags (modern Windows).
+If the PDFium build requires additional non-system runtime DLLs, keep its
+trusted dependencies alongside it. No PDFium binary is bundled here.
+Host ABI, file association and logging behavior are unchanged.
+Default rendering dimension remains 1200 pixels. The filename remains plug_pdfprobe.tpp to preserve association.
+Host ANSI filename limitations remain. Logging remains enabled for this test.
+
+ROLLBACK
+Close ThumbsPlus 10 and restore the saved version 17 plugin. Leave the original
+your existing trusted pdfium.dll in place until rollback is no longer needed.
+
+VERSION 9 CHANGES
+Caches only the last successful page dimensions, keyed by exact path, file
+identity, size and timestamps. Cache access is serialized using the existing
+SRW lock. Each render still opens and renders the PDF normally; the PDFium
+core, image format and host interface are unchanged. Cache bypassed if file
+metadata cannot be validated. Files changed while preserving identity, size
+and timestamps may require an application restart to invalidate cached size.
+Look for “dimensions cache hit”, “dimensions cache miss” and “PDFium render”
+in the log. No persistent PDFium handles or bitmap cache are introduced.
+
+VERSION 10 CHANGES
+Retains the existing exclusive SRW lock around all PDFium calls and cache
+access. Expands the single-entry cache to eight bounded round-robin entries.
+No persistent library initialization or DLL handle is introduced: shutdown
+and unloading behavior of the host is not yet established. Render core and
+ABI unchanged. Test alternating among several PDFs, including modified files.
+No performance benchmark or Windows compilation performed for this version.
+
+VERSION 11 CHANGES
+Uses CreateFileW and FPDF_LoadCustomDocument with a synchronous read callback.
+The existing read handle is retained through PDFium document close; cache and
+render operations refer to that same handle. No UTF-8 filename is passed to
+PDFium. The host still passes ANSI strings, interpreted using Windows CP_ACP.
+Characters the host cannot represent cannot be recovered by this plugin.
+Files larger than ULONG_MAX bytes are rejected by this custom access API.
+Requires FPDF_LoadCustomDocument export in the existing x86 DLL. No fallback
+to a narrow path. Test ordinary PDFs first, then accented filenames and folders.
+See https://pdfium.googlesource.com/pdfium/+/main/public/fpdfview.h
+No Windows compilation or runtime testing performed.
+
+VERSION 12 CHANGES
+On filename failure only, logs raw input bytes, ACP and OEMCP, original
+Win32 error, and ACP/UTF-8 conversion results and file attribute checks.
+No alternate file is opened and rendering behavior is unchanged.
+Logs encode full failed paths in hex; use non-private test filenames.
+No Windows compilation or runtime test performed.
+
+VERSION 13 CHANGES
+If normal ACP path opening fails with file/path not found, enumerate each
+component of an absolute drive path with Unicode APIs, comparing exact bytes
+from WideCharToMultiByte(CP_ACP,0). Require a unique match per component;
+reject incomplete enumeration, ambiguous matches and unsupported paths.
+Normal successful opens are unchanged (an existing ANSI alias may still
+mask a different Unicode file). Recovery is heuristic, not proof of identity;
+not supported for UNC paths, and exact case/byte matching may miss some names.
+No Windows compilation or runtime test performed. Keep version 10 as fallback.
+
+VERSION 14 CHANGES
+Attempt recovery for ERROR_INVALID_NAME (123) only when the input contains
+a literal question mark, as seen in the Japanese filename test. Question
+marks are compared as exact bytes, not wildcards. Multiple matching entries
+remain rejected. Added diagnostics for no match, incomplete enumeration,
+and failure to open a recovered path. UNC support is deferred. Recovery
+remains heuristic and cannot guarantee original identity after lossy conversion.
+Windows compilation and runtime tests pending. Keep v13 as fallback.
+
+VERSION 15 CHANGES
+Ordinary UNC paths (\\server\share\folder\file.pdf) now support the
+existing best-fit Unicode recovery below the share root. Server/share names
+must arrive intact. No alternate server/share enumeration, credential changes,
+or device/extended namespace recovery. Existing direct opens are unchanged.
+Exact byte matching, uniqueness and enumeration limits remain. Normal opens
+can still mask a lossy alias; recovery cannot establish original identity.
+Network enumeration may be slow and uses the existing exclusive lock.
+Test local paths, ordinary UNC paths, accented folders and Japanese names on
+a test share. Test ambiguous names with distinct PDF contents. If no share
+is available, mark UNC testing pending. Keep version 14 as fallback.
+No Windows compilation or runtime test performed for version 15.
+
+VERSION 16 CHANGES
+Copy pdfium.ini alongside plug_pdfprobe.tpp, or omit it to use the default.
+[Rendering]
+MaxDimension=1200
+Accepted values: decimal integer 256 through 3200. Invalid values use 1200.
+The setting is loaded once on first PDF access, under the existing lock.
+Close ThumbsPlus 10 completely before editing the INI; restart and regenerate
+existing thumbnails to see changes. Both measurement and rendering use the
+same setting. This is a longest-side pixel limit, not DPI or a thumbnail size
+setting in the host. Antialiasing is unchanged; no separate preview/thumbnail
+resolution or antialiasing toggle is implemented. Higher sizes consume more
+memory, especially in a 32-bit process. Test default, 2400, and invalid values.
+Log: Rendering MaxDimension=1200 (or configured value).
+Windows compilation/runtime tests pending. Keep version 15 as rollback.
+
+VERSION 17 CHANGES
+Antialiasing=1 preserves v16 default PDFium flags; 0 disables smoothing
+for text, images and paths (PDFium flags 0x1000, 0x2000, 0x4000).
+Diagnostics Logging=0 suppresses all plugin log writes; 1 enables logging.
+Missing or invalid switches default to 1. Settings fixed per module lifetime.
+Configuration initialized with InitOnceExecuteOnce outside DllMain. DllMain
+no longer writes logs; first registration message is PI_PluginInfo entered.
+Existing log files are not deleted. Failed PDFium operations report stage and
+where available Win32 or PDFium error code; password-protected documents
+are not unlocked. PDFium render call returns void, so not every render problem
+can be detected. No change to host buffer layout or Unicode recovery.
+Test 1200/2400, AA on/off, logging off/on (delete old v17 log before off test),
+corrupt PDF and password-required PDF, then a normal PDF. Use test copies.
+Failed-path logs contain filenames in hex. No Windows compile/runtime test
+performed here. Keep v16 rollback.
+
+VERSION 18 CHANGES
+Optionally uses FPDFBitmap_CreateEx with caller-owned BGRA memory, eliminating
+the full bitmap copy after rendering. If the export, allocation or bitmap
+creation fails, falls back to the existing bitmap creation/copy path.
+PDFium bitmap destruction precedes freeing caller-owned storage. Existing
+24-bit bottom-up host conversion, locking, cache and Unicode recovery unchanged.
+When logging is enabled, reports elapsed milliseconds for PDFium measure/render
+operations including library startup and cleanup, excluding path lookup, lock
+wait and host conversion. No persistent DLL or PDFium initialization introduced.
+Keep existing pdfium.ini settings. Log: %TEMP%\ThumbsPlus10_pdfprobe_v18.log.
+Test normal, Unicode and network PDFs, AA on/off, and compare visual output
+with v17. Performance gains not measured; Windows compile/runtime pending.
+Keep v17 as rollback.
+
+RC2 (v20): strict per-component collision checks before direct or recovered opens; same renderer and ABI; Windows tests pending.
+
+VERSION 22: final identity 1.0 and v22 log name; no rendering or ABI changes. User-tested RC2 baseline; final build verification pending.

@@ -1,0 +1,36 @@
+INSTALLATION (Windows, ThumbsPlus 10 x86)
+
+Prerequisites: a working licensed ThumbsPlus 10 installation and a trusted
+32-bit Windows PDFium build with the required exported APIs. The exact tested
+PDFium binary is included in the binary distribution, not the source-only kit. Do not use x64.
+
+For developers: extract this ZIP to a writable folder, open the x86 Native
+Tools Command Prompt for VS 2026, cd to the extracted folder and run
+build_x86.bat. Verify machine 14C and exports _DllMain@12 and _PI_PluginInfo@8.
+Stop if compilation fails or warnings appear. Build version 22 for the final version identity; retain version 20 as rollback.
+
+For installation: close ThumbsPlus 10. Locate the actual Bin folder containing
+Thumbs10.exe and plug_gs.tpp. Back up any existing plug_pdfium.tpp, pdfium.dll
+and pdfium.ini outside Bin. Record the original PDF file type settings.
+Copy plug_pdfium.tpp, the trusted x86 pdfium.dll, and pdfium.ini into Bin.
+Administrator permission may be needed. Do not remove or replace original
+plugins. Do not leave plug_pdfprobe.tpp or duplicate versions in Bin.
+Restart ThumbsPlus 10. Open Options > Preferences > File Types, edit pdf,
+select Cerious Plug-in under Load file using, and select PDFium PDF Loader
+(or the corresponding entry for plug_pdfium.tpp). Leave other settings alone.
+If needed use Hunt for filters & plug-ins. Do not change EPS association.
+Force thumbnail regeneration for a test PDF; existing thumbnails may be cached.
+
+Configuration: edit pdfium.ini while the application is closed. Default
+MaxDimension=1600, Antialiasing=1, Logging=0. Restart after changes.
+See README.txt for limits. Use Logging=1 for troubleshooting only; the log can
+contain paths and should not be shared without checking for private data.
+
+ROLLBACK / REMOVAL
+Restore the previously recorded PDF association while the old loader is
+available, then close the application. Remove only the plugin files you added.
+If upgrading, restore the backed-up plugin and INI and DLL as a matched set.
+Do not delete a PDFium DLL used by another component. Restart and restore the
+previous PDF association if necessary. Verify EPS and ordinary images.
+No registry edits or database deletion are required. A previously cached
+thumbnail may persist; regenerate it if needed.

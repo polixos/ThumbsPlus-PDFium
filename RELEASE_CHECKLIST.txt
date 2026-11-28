@@ -1,0 +1,17 @@
+Historical verification checklist. MIT approval has since been granted. Outstanding individual tests remain as noted.
+
+Version 22 final verification
+
+User reported successful RC2 safety tests, large file/folder stress tests,
+and no crashes or freezes so far. Earlier versions passed EPS and UNC tests.
+Not individually confirmed: logging off, folder collision, cache invalidation,
+and final RC2 EPS retest. Do not infer these from general stability reports.
+
+Before distribution:
+1. Compile version 22 with x86 MSVC. Verify exports and machine 14C.
+2. Back up RC2, install and smoke-test a fresh PDF and EPS thumbnail.
+3. Verify no new v22 log with Logging=0; verify logging with Logging=1.
+4. Test ambiguous folder names and replace a PDF with different content.
+5. Record exact upstream PDFium release URL and its x86 DLL hash.
+6. Run package_release.ps1 and verify the exact packaged binary.
+7. Resolve plugin source license and applicable upstream notices before sharing.
